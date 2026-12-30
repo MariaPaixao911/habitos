@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Os meus hábitos</title>
+<meta name="claude:search" content="Registo pessoal de hábitos para o telemóvel. Cria-se hábitos para fazer ou para parar, escolhe-se cor, medida e meta por dia, semana ou mês, e marca-se o progresso com um toque. Cada hábito é uma barra colorida que se vai enchendo. Habit tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#1d1b31;--soft:#63617c;--line:#dcdfec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15141f;--card:#222131;--ink:#f1f0fa;--soft:#a9a7c0;--line:#37364c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15141f;--card:#222131;--ink:#f1f0fa;--soft:#a9a7c0;--line:#37364c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:20px 16px 110px}
+h1{font-size:2rem;font-weight:800;margin:0;line-height:1.1}
+h1::first-letter{text-transform:uppercase}
+h2{font-size:1.05rem;margin:26px 0 10px}
+p{color:var(--soft);margin:8px 0}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3b6fe0;outline-offset:2px}
+.h{position:relative;display:flex;align-items:center;background:var(--card);border-radius:20px;overflow:hidden;min-height:76px;border-left:8px solid var(--c)}
+.fill{position:absolute;top:0;bottom:0;left:0;background:var(--c);opacity:.26;transition:width .35s}
+.info{position:relative;flex:1;min-width:0;text-align:left;padding:12px 14px;overflow-wrap:anywhere}
+.info b{display:block;font-size:1.1rem}
+.info span{color:var(--soft);font-size:.88rem}
+.tick{position:relative;flex:none;width:52px;height:52px;margin-right:12px;border-radius:50%;border:3px solid var(--c);font-size:1.5rem;font-weight:800;background:var(--card)}
+.done .tick{background:var(--c);color:#fff}
+#new,.main{background:var(--ink);color:var(--bg);font-weight:600;border-radius:99px;padding:14px 22px}
+#new{position:fixed;right:16px;bottom:16px;margin-bottom:env(safe-area-inset-bottom,0px)}
+dialog{width:100%;max-width:30rem;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:90%}
+dialog::backdrop{background:rgba(10,8,25,.55)}
+dialog h2{margin:0 0 6px;font-size:1.35rem}
+label{display:block;margin-top:14px;font-weight:600;font-size:.92rem}
+input,select{width:100%;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.row{display:flex;gap:10px;align-items:end}
+.row>*{flex:1;min-width:0}
+.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:14px;margin-top:6px}
+.seg button{flex:1;padding:10px 4px;border-radius:11px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.colors button{width:38px;height:38px;border-radius:50%}
+.colors [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center}
+.cal small{color:var(--soft)}
+.cal button{aspect-ratio:1;border-radius:10px;background:var(--bg);font-size:.85rem;padding:0}
+.cal button.on{background:color-mix(in srgb,var(--c) 45%,var(--card));font-weight:800}
+.cal button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+.cal button:disabled{opacity:.3}
+.acts{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+.acts button{padding:12px 16px}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:26rem;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:10px}
+#toast[hidden]{display:none}
+#toast button{font-weight:800;text-decoration:underline}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f3f5fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15141f" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<main>
+<h1 id="date"></h1>
+<p id="note">A carregar…</p>
+<div id="list"></div>
+</main>
+<button id="new">+ Novo hábito</button>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="form">
+<h2 id="ftitle"></h2>
+<label>Nome<input id="name" maxlength="60" placeholder="Ex.: Ler, beber água, roer as unhas"></label>
+<div class="seg" id="type"><button data-v="good">Para fazer</button><button data-v="bad">Para parar</button></div>
+<label>Medir em<select id="unit"><option>vezes</option><option>minutos</option><option>páginas</option><option value="">outra medida…</option></select></label>
+<input id="custom" maxlength="20" placeholder="Ex.: copos, km" aria-label="Outra medida">
+<label><span id="goallabel"></span><input id="goal" type="number" inputmode="numeric" min="0"></label>
+<div class="seg" id="per"><button data-v="day">Por dia</button><button data-v="week">Por semana</button><button data-v="month">Por mês</button></div>
+<label>Cor</label><div class="colors" id="colors"></div>
+<div class="acts"><button data-close>Cancelar</button><button class="main" id="ok">Guardar hábito</button></div>
+</dialog>
+
+<dialog id="detail">
+<h2 id="dname"></h2>
+<p id="dinfo"></p>
+<div class="cal" id="cal"></div>
+<div class="row"><label><span id="daylabel"></span><input id="val" type="number" inputmode="numeric" min="0"></label><button class="main" id="setday">Guardar dia</button></div>
+<div class="acts"><button id="del">Apagar</button><button id="editbtn">Editar</button><button data-close>Fechar</button></div>
+</dialog>
+
+<dialog id="amt">
+<h2 id="aname"></h2>
+<label><span id="alabel"></span><input id="aval" type="number" inputmode="numeric" min="1"></label>
+<div class="acts"><button data-close>Cancelar</button><button class="main" id="aok">Somar</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const COLORS=['#e5484d','#f2760c','#e0a800','#30a46c','#0fa3b1','#3b6fe0','#8e5bd9','#d6409f'];
+let H={},db=null,path='',ready=false,cur=null,day='',color,type,per,busy={},dirty={},tt;
+const now=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=k=>new Date(k+'T12:00');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const start=(d,p)=>p==='week'?add(d,-((d.getDay()+6)%7)):p==='month'?new Date(d.getFullYear(),d.getMonth(),1,12):d;
+function total(h,d){
+  if(h.per==='day')return h.log[key(d)]||0;
+  const s=start(d,h.per);
+  if(h.per==='week'){let n=0;for(let i=0;i<7;i++)n+=h.log[key(add(s,i))]||0;return n}
+  const m=key(s).slice(0,7);
+  return Object.entries(h.log).reduce((n,[k,v])=>k.startsWith(m)?n+v:n,0);
+}
+function streak(h){
+  let s=start(now(),h.per),n=total(h,s)>=h.goal?1:0;
+  for(let i=0;i<1000;i++){s=start(add(s,-1),h.per);if(total(h,s)<h.goal)break;n++}
+  return n;
+}
+function clean(h){
+  const last=Object.keys(h.log).sort().pop()||h.since;
+  return Math.max(0,Math.round((now()-parse(last))/864e5));
+}
+const unit=(h,n)=>n===1?({vezes:'vez',minutos:'minuto','páginas':'página'}[h.unit]||h.unit):h.unit;
+const when={day:'hoje',week:'esta semana',month:'este mês'};
+const plural={day:['dia seguido','dias seguidos'],week:['semana seguida','semanas seguidas'],month:['mês seguido','meses seguidos']};
+function info(h){
+  const t=total(h,now());
+  if(h.type==='good'){const s=streak(h);return `${t} de ${h.goal} ${unit(h,h.goal)} ${when[h.per]}${s>1?`, 🔥 ${s} ${plural[h.per][1]}`:''}`}
+  const c=clean(h);
+  return `${c} ${c===1?'dia':'dias'} sem${h.goal?`, ${t} de máx. ${h.goal} ${unit(h,h.goal)} ${when[h.per]}`:t?`, ${t} ${unit(h,t)} ${when[h.per]}`:''}`;
+}
+function render(){
+  $('#date').textContent=now().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
+  if(!ready)return;
+  const all=Object.values(H).sort((a,b)=>a.created-b.created);
+  $('#note').textContent=!all.length?'Ainda não tens hábitos. Toca em «Novo hábito» para criar o primeiro.':db?'':'A guardar só neste aparelho.';
+  $('#list').innerHTML=['good','bad'].map(ty=>{
+    const l=all.filter(h=>h.type===ty);
+    if(!l.length)return'';
+    return `<h2>${ty==='good'?'Para fazer':'Para parar'}</h2><ul>`+l.map(h=>{
+      const t=total(h,now()),good=h.type==='good';
+      const p=good?Math.min(100,t/h.goal*100):t?Math.min(100,h.goal?t/h.goal*100:100):0;
+      return `<li class="h ${good&&t>=h.goal||!good&&t?'done':''}" style="--c:${esc(h.color)}"><div class="fill" style="width:${p}%"></div><button class="info" data-open="${esc(h.id)}"><b>${esc(h.name)}</b><span>${esc(info(h))}</span></button><button class="tick" data-tick="${esc(h.id)}" aria-label="${good?'Marcar':'Registar recaída em'} ${esc(h.name)}">${good?(t>=h.goal?'✓':'+'):'!'}</button></li>`;
+    }).join('')+'</ul>';
+  }).join('');
+  if($('#detail').open)drawDetail();
+}
+function toast(msg,undo){
+  const el=$('#toast');el.textContent=msg;el.hidden=false;
+  if(undo){const b=document.createElement('button');b.textContent='Anular';b.onclick=()=>{el.hidden=true;undo()};el.append(b)}
+  clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,4000);
+}
+async function commit(id){
+  render();
+  if(!db){try{localStorage.setItem('habits',JSON.stringify(H))}catch(e){toast('Não consegui guardar neste aparelho.')}return}
+  if(busy[id]){dirty[id]=true;return}
+  busy[id]=true;
+  do{
+    dirty[id]=false;
+    try{const r=db.doc(path+'/'+id);if(H[id])await r.set(H[id]);else await r.delete()}
+    catch(e){toast('Não consegui guardar. Verifica a ligação e tenta outra vez.')}
+  }while(dirty[id]);
+  busy[id]=false;
+}
+function setDay(id,k,v){
+  const h=H[id];if(!h)return;
+  const log={...h.log};
+  if(v>0)log[k]=v;else delete log[k];
+  H[id]={...h,log};commit(id);
+}
+function bump(id,n){
+  const k=key(now()),prev=H[id].log[k]||0;
+  setDay(id,k,prev+n);
+  toast(H[id].type==='good'?'Marcado':'Recaída registada',()=>setDay(id,k,prev));
+}
+function tick(id){
+  const h=H[id];
+  if(h.unit==='vezes')return bump(id,1);
+  cur=id;$('#aname').textContent=h.name;$('#alabel').textContent=`Quantos (${h.unit})?`;
+  $('#aval').value=h.type==='good'?Math.max(1,h.goal-total(h,now())):1;
+  $('#amt').showModal();
+}
+function press(box,v){box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function sync(){
+  press($('#type'),type);press($('#per'),per);press($('#colors'),color);
+  $('#custom').hidden=$('#unit').value!=='';
+  $('#goallabel').textContent=type==='good'?'Meta (quantidade em cada período)':'Máximo permitido (0 = parar de vez)';
+}
+function openForm(h){
+  cur=h?h.id:null;
+  $('#ftitle').textContent=h?'Editar hábito':'Novo hábito';
+  $('#name').value=h?h.name:'';
+  type=h?h.type:'good';per=h?h.per:'day';color=h?h.color:COLORS[Object.keys(H).length%8];
+  const u=h?h.unit:'vezes',std=['vezes','minutos','páginas'].includes(u);
+  $('#unit').value=std?u:'';$('#custom').value=std?'':u;
+  $('#goal').value=h?h.goal:1;
+  sync();$('#form').showModal();
+}
+function drawDetail(){
+  const h=H[cur];if(!h){$('#detail').close();return}
+  $('#detail').style.setProperty('--c',h.color);
+  $('#dname').textContent=h.name;$('#dinfo').textContent=info(h);
+  const first=add(start(now(),'week'),-28),today=key(now());
+  let s=['S','T','Q','Q','S','S','D'].map(d=>`<small>${d}</small>`).join('');
+  for(let i=0;i<35;i++){const d=add(first,i),k=key(d);s+=`<button data-day="${k}" class="${h.log[k]?'on':''}" aria-pressed="${k===day}" aria-label="${k}: ${Number(h.log[k])||0}" ${k>today?'disabled':''}>${d.getDate()}</button>`}
+  $('#cal').innerHTML=s;
+  $('#daylabel').textContent=`${parse(day).toLocaleDateString('pt-PT',{day:'numeric',month:'short'})} (${h.unit})`;
+}
+function pick(k){day=k;$('#val').value=H[cur].log[k]||0;drawDetail()}
+COLORS.forEach(c=>{const b=document.createElement('button');b.dataset.v=c;b.style.background=c;b.setAttribute('aria-label','Cor '+c);$('#colors').append(b)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,box=b.parentElement.id;
+  if('close'in d)b.closest('dialog').close();
+  else if(d.tick)tick(d.tick);
+  else if(d.open){cur=d.open;$('#del').textContent='Apagar';$('#detail').showModal();pick(key(now()))}
+  else if(d.day)pick(d.day);
+  else if(box==='type'){type=d.v;if(!cur)$('#goal').value=type==='good'?1:0;sync()}
+  else if(box==='per'){per=d.v;sync()}
+  else if(box==='colors'){color=d.v;sync()}
+});
+$('#unit').onchange=sync;
+$('#new').onclick=()=>ready?openForm():toast('Ainda a carregar…');
+$('#ok').onclick=()=>{
+  const name=$('#name').value.trim();
+  if(!name){toast('Falta o nome.');$('#name').focus();return}
+  const old=H[cur]||{id:'h'+Date.now().toString(36),created:Date.now(),since:key(now()),log:{}};
+  const goal=Math.max(type==='good'?1:0,Math.round(+$('#goal').value)||0);
+  H[old.id]={...old,name,type,per,color,goal,unit:$('#unit').value||$('#custom').value.trim()||'vezes'};
+  $('#form').close();commit(old.id);
+};
+$('#aok').onclick=()=>{const n=Math.round(+$('#aval').value);$('#amt').close();if(n>0&&H[cur])bump(cur,n)};
+$('#setday').onclick=()=>{setDay(cur,day,Math.max(0,Math.round(+$('#val').value)||0));toast('Dia guardado')};
+$('#editbtn').onclick=()=>{const h=H[cur];$('#detail').close();openForm(h)};
+$('#del').onclick=e=>{
+  if(e.target.textContent==='Apagar'){e.target.textContent='Toca outra vez para apagar';return}
+  const id=cur;delete H[id];$('#detail').close();commit(id);
+};
+// dentro de um diálogo aberto, o aviso tem de ficar por cima
+new MutationObserver(()=>{const d=document.querySelector('dialog[open]');(d||document.body).append($('#toast'))}).observe(document.body,{subtree:true,attributeFilter:['open']});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+function local(){
+  db=null;
+  try{H=JSON.parse(localStorage.getItem('habits'))||{}}catch(e){H={}}
+  ready=true;render();
+}
+(async()=>{
+  render();
+  try{
+    if(!window.claude?.use)return local();
+    const slow=setTimeout(()=>{if(!ready)$('#note').textContent='Está a demorar. Verifica a ligação à internet.'},10000);
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const uid=d&&u?await u.id():null;
+    if(!uid){clearTimeout(slow);return local()}
+    db=d;path='data/users/'+uid;
+    let wait;
+    db.collection(path).onSnapshot(snap=>{
+      const n={};
+      snap.docs.forEach(x=>{const v=x.data();n[x.id]={...v,id:x.id,log:{...v.log}}});
+      for(const id in busy)if(busy[id]){if(H[id])n[id]=H[id];else delete n[id]}
+      H=n;
+      if(!snap.metadata?.fromCache)ready=true;
+      else if(snap.docs.length&&!wait)wait=setTimeout(()=>{ready=true;render()},5000);
+      if(ready)clearTimeout(slow);
+      render();
+    },()=>{$('#note').textContent='Não consegui carregar os hábitos. Fecha e volta a abrir.'});
+  }catch(e){$('#note').textContent='Não consegui carregar os hábitos. Fecha e volta a abrir.'}
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
