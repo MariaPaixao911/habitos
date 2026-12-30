@@ -61,12 +61,35 @@ input,select{width:100%;margin-top:4px;padding:12px;border:1px solid var(--line)
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#f3f5fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15141f" media="(prefers-color-scheme: dark)">
+<style>
+:root[data-skin=pastel]{--bg:#fdf0f6;--card:#fff;--ink:#4a2d52;--soft:#765a7e;--line:#f0d6e6}
+:root[data-skin=vintage]{--bg:#e9dcc3;--card:#f8efdc;--ink:#3e2c1c;--soft:#6d5840;--line:#cfbb98}
+:root[data-skin=vintage] body{font-family:Georgia,serif}
+[hidden]{display:none!important}
+main{padding-bottom:170px}
+#new{bottom:76px}#toast{bottom:140px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav button{flex:1;padding:12px 0;font-size:.85rem;border-radius:12px}
+#nav [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cat{color:var(--soft);font-weight:600}
+#view textarea{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
+#view .acts{align-items:center}#view .acts>button{background:var(--card);border-radius:12px}
+.cal span i{display:inline-block;width:5px;height:5px;border-radius:50%;margin:1px}
+.cal span{display:block;line-height:6px;min-height:6px}
+.stat{margin:14px 0}.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%}
+.year{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px;overflow-x:auto;direction:ltr}
+.year i{background:var(--ink);border-radius:3px}
+.seg.wrap{flex-wrap:wrap}
+.board{columns:2;gap:10px}.board figure{margin:0 0 10px;break-inside:avoid;background:var(--card);border-radius:14px;padding:8px;text-align:center}.board img{max-width:100%;border-radius:8px}.board button{font-size:.75rem;color:var(--soft)}
+</style>
 </head>
 <body>
 <main>
 <h1 id="date"></h1>
+<p id="quote"></p>
 <p id="note">A carregar…</p>
 <div id="list"></div>
+<div id="view"></div>
 </main>
 <button id="new">+ Novo hábito</button>
 <div id="toast" role="status" hidden></div>
@@ -74,6 +97,7 @@ input,select{width:100%;margin-top:4px;padding:12px;border:1px solid var(--line)
 <dialog id="form">
 <h2 id="ftitle"></h2>
 <label>Nome<input id="name" maxlength="60" placeholder="Ex.: Ler, beber água, roer as unhas"></label>
+<label>Categoria (opcional)<input id="cat" maxlength="30" placeholder="Ex.: saúde, estudo, casa"></label>
 <div class="seg" id="type"><button data-v="good">Para fazer</button><button data-v="bad">Para parar</button></div>
 <label>Medir em<select id="unit"><option>vezes</option><option>minutos</option><option>páginas</option><option value="">outra medida…</option></select></label>
 <input id="custom" maxlength="20" placeholder="Ex.: copos, km" aria-label="Outra medida">
@@ -274,5 +298,7 @@ function local(){
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
 </script>
+<nav id="nav"><button data-v="today">Hoje</button><button data-v="month">Mês</button><button data-v="stats">Progresso</button><button data-v="board">Quadro</button><button data-v="set">Ajustes</button></nav>
+<script src="extra.js"></script>
 </body>
 </html>
